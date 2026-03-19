@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        h1 { color: #333; }
+        button {
+            background-color: #0078d4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #005a9e; }
+        input {
+            padding: 10px;
+            width: 250px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin: 5px;
+        }
+        #result {
+            margin-top: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #0078d4;
+        }
+    </style>
+</head>
+<body>
+    <h1>Company Platform</h1>
+    <p>Welcome to the company internal platform.</p>
+
+    <h2>Users</h2>
+    <button onclick="getUsers()">Get All Users</button>
+
+    <h2>Add User</h2>
+    <input type="text" id="username" placeholder="Enter username" />
+    <button onclick="addUser()">Add User</button>
+
+    <h2>Health Check</h2>
+    <button onclick="checkHealth()">Check Backend</button>
+
+    <div id="result">Results will appear here...</div>
+
+    <script>
+        async function getUsers() {
+            try {
+                const res = await fetch('http://localhost/api/users');
+                const data = await res.json();
+                document.getElementById('result').innerHTML =
+                    '<b>Source:</b> ' + data.source + '<br><b>Users:</b> ' + data.users.join(', ');
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function addUser() {
+            try {
+                const name = document.getElementById('username').value;
+                const res = await fetch('http://localhost/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
+                const data = await res.json();
+                document.getElementById('result').innerHTML = data.message;
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function checkHealth() {
+            try {
+                const res = await fetch('http://localhost/api/health');
+                const data = await res.json();
+                document.getElementById('result').innerHTML = data.status;
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

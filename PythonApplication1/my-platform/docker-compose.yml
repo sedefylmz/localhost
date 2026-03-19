@@ -1,0 +1,56 @@
+version: '3.8'
+
+networks:
+  frontend-network:
+  backend-network:
+
+volumes:
+  mysql-data:
+
+services:
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    networks:
+      - frontend-network
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    build: ./frontend
+    networks:
+      - frontend-network
+
+  backend:
+    build: ./backend
+    environment:
+      - DB_HOST=database
+      - DB_USER=root
+      - DB_PASSWORD=secret
+      - DB_NAME=companydb
+      - REDIS_HOST=cache
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      - database
+      - cache
+
+  database:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: companydb
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend-network
+
+  cache:
+    image: redis:alpine
+    networks:
+      - backend-network
